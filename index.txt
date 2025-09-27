@@ -1,0 +1,222 @@
+using UnityEngine;
+
+public class CircuitManager : MonoBehaviour
+{
+    public GameObject lamp;             // Lampu 3D
+    public Light lampLight;             // Sumber cahaya lampu
+    public GameObject[] electrons;      // Array partikel elektron
+    public bool isCircuitClosed = false;
+
+    void Start()
+    {
+        SetCircuit(false); // Awal: rangkaian terbuka
+    }
+
+    public void ToggleCircuit()
+    {
+        isCircuitClosed = !isCircuitClosed;
+        SetCircuit(isCircuitClosed);
+    }
+
+    void SetCircuit(bool state)
+    {
+        // Atur nyala lampu
+        lampLight.enabled = state;
+        
+        // Aktifkan/Nonaktifkan elektron
+        foreach (GameObject e in electrons)
+        {
+            e.SetActive(state);
+        }
+    }
+}
+using UnityEngine;
+
+public class ParticleMover : MonoBehaviour
+{
+    public Transform[] pathPoints; // Titik-titik jalur kabel
+    public float speed = 2f;
+    private int currentPoint = 0;
+
+    void Update()
+    {
+        if (pathPoints.Length == 0) return;
+
+        // Bergerak menuju titik jalur berikutnya
+        transform.position = Vector3.MoveTowards(
+            transform.position,
+            pathPoints[currentPoint].position,
+            speed * Time.deltaTime
+        );
+
+        // Jika sampai ke titik, lanjut ke titik berikutnya
+        if (Vector3.Distance(transform.position, pathPoints[currentPoint].position) < 0.1f)
+        {
+            currentPoint++;
+            if (currentPoint >= pathPoints.Length)
+                currentPoint = 0; // ulangi aliran
+        }
+    }
+}
+using UnityEngine;
+
+public class CurrentModeManager : MonoBehaviour
+{
+    public GameObject[] electronParticles;   // Partikel elektron (biru)
+    public GameObject[] currentArrows;       // Panah arus konvensional (merah)
+
+    public enum Mode { Electron, Conventional }
+    private Mode currentMode = Mode.Electron;
+
+    void Start()
+    {
+        SetMode(Mode.Electron); // Default: tampilan elektron
+    }
+
+    public void SetModeElectron()
+    {
+        SetMode(Mode.Electron);
+    }
+
+    public void SetModeConventional()
+    {
+        SetMode(Mode.Conventional);
+    }
+
+    private void SetMode(Mode mode)
+    {
+        currentMode = mode;
+
+        // Aktifkan/Nonaktifkan partikel sesuai mode
+        foreach (GameObject e in electronParticles)
+            e.SetActive(mode == Mode.Electron);
+
+        foreach (GameObject a in currentArrows)
+            a.SetActive(mode == Mode.Conventional);
+    }
+}
+using UnityEngine;
+
+public class CircuitManager : MonoBehaviour
+{
+    [Header("Lamp Settings")]
+    public GameObject lampBulb;          // Mesh lampu (bola kaca)
+    public Light lampLight;              // Komponen cahaya lampu
+    public Material offMaterial;         // Material lampu saat mati
+    public Material onMaterial;          // Material lampu saat nyala
+
+    [Header("Particles (Electrons)")]
+    public GameObject[] electrons;       // Partikel elektron
+
+    [Header("Particles (Conventional Current)")]
+    public GameObject[] currentArrows;   // Panah arus konvensional
+
+    [Header("Circuit State")]
+    public bool isCircuitClosed = false;
+
+    void Start()
+    {
+        SetCircuit(false); // Awal: rangkaian terbuka
+    }
+
+    public void ToggleCircuit()
+    {
+        isCircuitClosed = !isCircuitClosed;
+        SetCircuit(isCircuitClosed);
+    }
+
+    void SetCircuit(bool state)
+    {
+        // Ubah material lampu
+        if (lampBulb != null)
+        {
+            Renderer r = lampBulb.GetComponent<Renderer>();
+            if (r != null)
+                r.material = state ? onMaterial : offMaterial;
+        }
+
+        // Atur nyala cahaya
+        if (lampLight != null)
+        {
+            lampLight.enabled = state;
+        }
+
+        // Elektron
+        foreach (GameObject e in electrons)
+            e.SetActive(state);
+
+        // Arus konvensional
+        foreach (GameObject a in currentArrows)
+            a.SetActive(state);
+    }
+}
+using UnityEngine;
+
+public class ParticleMover : MonoBehaviour
+{
+    public Transform[] pathPoints; // Titik-titik jalur kabel
+    public float speed = 2f;
+    private int currentPoint = 0;
+
+    void Start()
+    {
+        if (pathPoints.Length > 0)
+            transform.position = pathPoints[0].position;
+    }
+
+    void Update()
+    {
+        if (pathPoints.Length == 0) return;
+
+        // Bergerak menuju titik berikutnya
+        transform.position = Vector3.MoveTowards(
+            transform.position,
+            pathPoints[currentPoint].position,
+            speed * Time.deltaTime
+        );
+
+        // Jika sampai titik, lanjut ke titik berikutnya
+        if (Vector3.Distance(transform.position, pathPoints[currentPoint].position) < 0.05f)
+        {
+            currentPoint++;
+            if (currentPoint >= pathPoints.Length)
+                currentPoint = 0; // ulangi aliran
+        }
+    }
+}
+using UnityEngine;
+
+public class CurrentModeManager : MonoBehaviour
+{
+    public GameObject[] electronParticles;   // Sphere biru
+    public GameObject[] currentArrows;       // Panah merah
+
+    public enum Mode { Electron, Conventional }
+    private Mode currentMode = Mode.Electron;
+
+    void Start()
+    {
+        SetMode(Mode.Electron);
+    }
+
+    public void SetModeElectron()
+    {
+        SetMode(Mode.Electron);
+    }
+
+    public void SetModeConventional()
+    {
+        SetMode(Mode.Conventional);
+    }
+
+    private void SetMode(Mode mode)
+    {
+        currentMode = mode;
+
+        foreach (GameObject e in electronParticles)
+            e.SetActive(mode == Mode.Electron);
+
+        foreach (GameObject a in currentArrows)
+            a.SetActive(mode == Mode.Conventional);
+    }
+}
